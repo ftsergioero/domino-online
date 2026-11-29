@@ -150,7 +150,7 @@ describe('motor de dominó', () => {
     expect(g.board[0]).toEqual({ a: 2, b: 3 });
   });
 
-  test('dominó: el bando ganador suma los puntos de todas las manos', () => {
+  test('dominó: el bando ganador suma solo los puntos de los rivales', () => {
     const g = begin(createGame(players(4), 100, seeded(5)));
     g.board = [{ a: 4, b: 4 }];
     g.requiredOpening = null;
@@ -160,8 +160,8 @@ describe('motor de dominó', () => {
     g.players[2].hand = [[6, 6]];
     playTile(g, 1, 0, 'right');
     expect(g.phase).toBe('roundOver');
-    expect(g.lastResult).toMatchObject({ reason: 'domino', winnerSide: 1, winnerPlayer: 1, points: 1 + 12 + 1 });
-    expect(g.scores).toEqual([0, 14]);
+    expect(g.lastResult).toMatchObject({ reason: 'domino', winnerSide: 1, winnerPlayer: 1, points: 1 + 12 });
+    expect(g.scores).toEqual([0, 13]);
     nextRound(g);
     // Sale la pareja ganadora, que tiene que ponerse de acuerdo.
     expect(g.phase).toBe('agreeing');
@@ -181,10 +181,10 @@ describe('motor de dominó', () => {
     // Tras jugar [5,0] los extremos son 0 y 0: nadie más puede jugar.
     playTile(g, 0, 0, 'right');
     expect(g.lastResult?.reason).toBe('tranque');
-    // Equipo 0: 12 + 4 = 16; equipo 1: 2 + 7 = 9 → gana el equipo 1.
+    // Equipo 0: 12 + 4 = 16; equipo 1: 2 + 7 = 9 → gana el equipo 1 y se lleva los 16 del equipo 0.
     expect(g.lastResult?.winnerSide).toBe(1);
     expect(g.lastResult?.winnerPlayer).toBe(1);
-    expect(g.scores).toEqual([0, 25]);
+    expect(g.scores).toEqual([0, 16]);
   });
 
   test('tranque: gana el jugador con menos puntos aunque su pareja sume más', () => {
@@ -200,7 +200,8 @@ describe('motor de dominó', () => {
     // Por parejas: 36 contra 15, pero quien menos tiene es el jugador 0.
     expect(g.lastResult?.winnerPlayer).toBe(0);
     expect(g.lastResult?.winnerSide).toBe(0);
-    expect(g.scores).toEqual([51, 0]);
+    // Se lleva solo los puntos de la pareja rival: 8 + 7.
+    expect(g.scores).toEqual([15, 0]);
   });
 
   test('tranque: empate entre jugadores de parejas distintas, nadie suma', () => {
@@ -226,7 +227,11 @@ describe('motor de dominó', () => {
           playRound(g, rng);
           const r = g.lastResult!;
           if (r.reason === 'domino') expect(r.handPoints[r.winnerPlayer!]).toBe(0);
-          expect(r.points).toBe(r.winnerSide === null ? 0 : r.handPoints.reduce((a, b) => a + b, 0));
+          expect(r.points).toBe(
+            r.winnerSide === null
+              ? 0
+              : r.handPoints.reduce((a, p, i) => (sideOf(g, i) === r.winnerSide ? a : a + p), 0),
+          );
           if (g.phase === 'gameOver') break;
           if (++rounds > 200) throw new Error('la partida no termina');
           nextRound(g, rng);

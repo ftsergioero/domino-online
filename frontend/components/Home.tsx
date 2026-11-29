@@ -150,7 +150,7 @@ export function Home({
             ponen de acuerdo, nadie sale. En las siguientes manos sale la pareja que ganó la anterior.
           </li>
           <li>Si no puedes jugar ni robar, pasas automáticamente.</li>
-          <li>Quien se queda sin fichas gana la mano y su bando suma los puntos de todas las fichas que quedan.</li>
+          <li>Quien se queda sin fichas gana la mano y su bando suma los puntos de las fichas que les quedan a los rivales.</li>
           <li>Si el juego se cierra (tranque), gana el jugador con menos puntos en la mano en ese momento.</li>
         </ul>
       </details>

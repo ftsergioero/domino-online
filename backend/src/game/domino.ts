@@ -15,10 +15,10 @@
  * - Individual: sale el ganador del sorteo y, después, el ganador de la mano anterior.
  * - Quien sale puede abrir con la ficha que quiera.
  * - Si un jugador se queda sin fichas ("dominó"), su bando gana la suma de puntos
- *   de todas las fichas que quedan en las manos.
+ *   de las fichas que les quedan a los rivales (no cuentan las del compañero).
  * - Si nadie puede jugar ("tranque"), gana el jugador con menos puntos en la mano en ese
- *   momento; su bando se lleva la suma de todas las fichas restantes. Si empatan jugadores
- *   de bandos distintos, nadie suma.
+ *   momento; su bando se lleva los puntos que les quedan a los rivales. Si empatan
+ *   jugadores de bandos distintos, nadie suma.
  * - Gana la partida el primer bando que llegue a la puntuación objetivo.
  */
 
@@ -375,7 +375,6 @@ function autoPass(state: GameState) {
 
 function endRound(state: GameState, reason: 'domino' | 'tranque', dominoPlayer: number | null) {
   const hp = state.players.map((p) => handPoints(p.hand));
-  const total = hp.reduce((a, b) => a + b, 0);
   let winnerSide: number | null = null;
   let winnerPlayer: number | null = dominoPlayer;
 
@@ -393,7 +392,9 @@ function endRound(state: GameState, reason: 'domino' | 'tranque', dominoPlayer: 
     }
   }
 
-  const points = winnerSide === null ? 0 : total;
+  // Solo cuentan las fichas de los rivales, no las del compañero del ganador.
+  const points =
+    winnerSide === null ? 0 : hp.reduce((sum, p, i) => (sideOf(state, i) === winnerSide ? sum : sum + p), 0);
   if (winnerSide !== null) state.scores[winnerSide] += points;
   state.lastResult = {
     reason,

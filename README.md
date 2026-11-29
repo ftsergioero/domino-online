@@ -55,8 +55,8 @@ por defecto se permite cualquiera).
 - En individual sale el ganador del sorteo y, después, el ganador de la mano anterior.
 - Quien sale puede abrir con la ficha que quiera.
 - Si no puedes jugar ni robar, pasas automáticamente.
-- **Dominó:** quien se queda sin fichas gana la mano; su bando suma los puntos de todas las fichas que quedan.
-- **Tranque:** si nadie puede jugar, gana el jugador con menos puntos en la mano en ese momento y su bando suma todos los puntos (si empatan jugadores de bandos distintos, nadie suma).
+- **Dominó:** quien se queda sin fichas gana la mano; su bando suma los puntos de las fichas que les quedan a los rivales.
+- **Tranque:** si nadie puede jugar, gana el jugador con menos puntos en la mano en ese momento y su bando suma los puntos de los rivales (si empatan jugadores de bandos distintos, nadie suma).
 - Gana la partida quien llegue antes a la puntuación elegida (50, 100, 150 o 200).
 
 Si se cierra el navegador o se pierde la conexión, al volver a abrir la página se reconecta solo a la partida.
